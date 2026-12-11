@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'rounds')}">
+
+<body>
+
+  <h2 th:text="${round.course.name}">Demo Golf Club</h2>
+  <p class="text-muted">
+    <span th:text="${#temporals.format(round.playedAt, 'd MMM yyyy, HH:mm')}">1 Jun 2026, 09:30</span>
+    · <span th:text="${round.roundType.label}">Casual</span>
+    <th:block th:if="${round.tee != null}"> · <span th:text="${round.tee.name}">Yellow</span> tees</th:block>
+    · handicap <span th:text="${round.hcpAtRound}">18.4</span>
+    <br>
+    <th:block th:if="${round.windStrength != null}"><span th:text="${round.windStrength.label}">Light</span> wind</th:block>
+    <th:block th:if="${round.windDir != null}"> from <span th:text="${round.windDir.label}">NW</span></th:block>
+    <th:block th:if="${round.rain != null}"> · <span th:text="${round.rain.label}">Dry</span></th:block>
+    <th:block th:if="${round.temperature != null}"> · <span th:text="${round.temperature}">18</span> °C</th:block>
+  </p>
+
+  <p class="lead">
+    <th:block th:if="${round.totalScore != null}"><strong th:text="${round.totalScore}">92</strong> strokes ·
+    </th:block>
+    <strong th:text="${round.badShotCount}">4</strong>
+    <span th:text="${round.badShotCount == 1 ? 'bad shot logged' : 'bad shots logged'}">bad shots logged</span>
+  </p>
+
+  <table class="table table-sm summary-table">
+    <thead>
+      <tr>
+        <th>Hole</th>
+        <th>Par</th>
+        <th>Score</th>
+        <th>Bad shots</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="h : ${round.holes}">
+        <td><a th:href="@{/rounds/{id}/holes/{n}(id=${round.id},n=${h.number})}" th:text="${h.number}">1</a></td>
+        <td th:text="${h.hole.par}">4</td>
+        <td th:text="${h.score}">5</td>
+        <td>
+          <span th:each="s : ${h.shots}" class="badge me-1"
+            th:classappend="${'bg-verdict-' + s.verdict.name().toLowerCase()}"
+            th:text="${s.shotType.label + ' ' + #numbers.formatDecimal(s.sgValue, 1, 'POINT', 2, 'POINT')}"
+            th:title="${#strings.listJoin(s.reasons.![label], ', ')}">Tee shot -1.20</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" th:href="@{/rounds/{id}/holes/1(id=${round.id})}">Review holes</a>
+    <a class="btn btn-default" th:href="@{/rounds}">My rounds</a>
+    <form th:action="@{/rounds/{id}/delete(id=${round.id})}" method="post" class="ms-auto"
+      onsubmit="return confirm('Delete this round?')">
+      <button type="submit" class="btn btn-outline-danger">Delete round</button>
+    </form>
+  </div>
+
+</body>
+
+</html>

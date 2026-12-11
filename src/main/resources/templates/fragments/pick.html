@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org">
+
+<body>
+  <form>
+    <!-- Big tap-friendly radio buttons bound to a form field; must be used inside a th:object form. -->
+    <div th:fragment="radios (field, items)" class="pick" role="radiogroup">
+      <th:block th:each="item : ${items}">
+        <input type="radio" class="btn-check" autocomplete="off" th:field="*{__${field}__}" th:value="${item}">
+        <label class="btn btn-outline-secondary" th:for="${#ids.prev(field)}" th:text="${item.label}">Item</label>
+      </th:block>
+    </div>
+  </form>
+</body>
+
+</html>

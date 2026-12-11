@@ -40,6 +40,7 @@
         <ul class="nav navbar-nav me-auto">
           <li th:replace="~{::menuItem ('/','home','home page','home',#{home})}"></li>
           <th:block th:if="${currentPlayer != null}">
+            <li th:replace="~{::menuItem ('/rounds','rounds','my rounds','list',#{rounds})}"></li>
             <li th:replace="~{::menuItem ('/courses','courses','golf courses','flag',#{courses})}"></li>
           </th:block>
           <th:block th:if="${currentPlayer != null and currentPlayer.admin}">

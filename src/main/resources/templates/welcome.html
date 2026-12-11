@@ -22,8 +22,8 @@
       <span th:text="${currentPlayer.handicap}">18.4</span>
       (<span th:text="${currentPlayer.hcpLevel.label}">11-27</span> tier).
     </p>
-    <a class="btn btn-primary" th:href="@{/courses}">Browse courses</a>
-    <p class="text-muted mt-3">Round review is coming next.</p>
+    <a class="btn btn-primary btn-lg" th:href="@{/rounds/new}">Review a round</a>
+    <a class="btn btn-default btn-lg" th:href="@{/rounds}">My rounds</a>
   </div>
 
 </body>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'rounds')}">
+
+<body>
+
+  <h2>Review a round</h2>
+
+  <p th:if="${#lists.isEmpty(courses)}" class="alert alert-warning">There are no courses yet. Ask an admin to add yours.</p>
+
+  <form th:action="@{/rounds}" th:object="${form}" method="post" class="round-form" th:unless="${#lists.isEmpty(courses)}">
+
+    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">Please check the highlighted fields.</div>
+
+    <div class="mb-3">
+      <label for="courseId" class="form-label">Course</label>
+      <select th:field="*{courseId}" class="form-select form-select-lg"
+        th:classappend="${#fields.hasErrors('courseId')} ? 'is-invalid'" th:hx-get="@{/rounds/tees}" hx-target="#teeId"
+        hx-trigger="change">
+        <option value="">Choose a course</option>
+        <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.name}">Demo Golf Club</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="teeId" class="form-label">Tee</label>
+      <select id="teeId" name="teeId" class="form-select form-select-lg">
+        <th:block th:fragment="teeOptions">
+          <option value="">Not specified</option>
+          <option th:each="t : ${tees}" th:value="${t.id}" th:text="${t.name}" th:selected="${t.id == teeId}">Yellow
+          </option>
+        </th:block>
+      </select>
+    </div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-7">
+        <label for="playedAt" class="form-label">Tee time</label>
+        <input type="datetime-local" th:field="*{playedAt}" class="form-control form-control-lg"
+          th:classappend="${#fields.hasErrors('playedAt')} ? 'is-invalid'">
+      </div>
+      <div class="col-5">
+        <label for="handicap" class="form-label">Handicap</label>
+        <input type="number" step="0.1" inputmode="decimal" th:field="*{handicap}" class="form-control form-control-lg"
+          th:classappend="${#fields.hasErrors('handicap')} ? 'is-invalid'">
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Round</label>
+      <div th:replace="~{fragments/pick :: radios ('roundType', ${roundTypes})}"></div>
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">Weather</legend>
+      <div class="mb-2" th:replace="~{fragments/pick :: radios ('windStrength', ${windStrengths})}"></div>
+      <div class="mb-2 small text-muted">Wind from</div>
+      <div class="mb-2" th:replace="~{fragments/pick :: radios ('windDir', ${windDirections})}"></div>
+      <div class="mb-2" th:replace="~{fragments/pick :: radios ('rain', ${rains})}"></div>
+      <div class="col-5">
+        <label for="temperature" class="form-label small text-muted">Temperature (°C)</label>
+        <input type="number" inputmode="numeric" th:field="*{temperature}" class="form-control"
+          th:classappend="${#fields.hasErrors('temperature')} ? 'is-invalid'">
+      </div>
+    </fieldset>
+
+    <div class="mb-3">
+      <label for="notes" class="form-label">Notes</label>
+      <textarea th:field="*{notes}" rows="2" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100">Start with hole 1</button>
+  </form>
+
+</body>
+
+</html>

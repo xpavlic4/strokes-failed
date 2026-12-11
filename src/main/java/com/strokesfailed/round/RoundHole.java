@@ -67,6 +67,10 @@ public class RoundHole extends BaseEntity {
 		this.hadBadShot = hadBadShot;
 	}
 
+	public int getNumber() {
+		return hole.getNumber();
+	}
+
 	public List<Shot> getShots() {
 		return shots;
 	}

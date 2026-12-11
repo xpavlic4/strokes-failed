@@ -56,6 +56,7 @@
 
   <section id="tees" th:fragment="tees">
     <h3>Tees</h3>
+    <div class="alert alert-warning py-1" th:if="${teeError}" th:text="${teeError}">This tee was used in rounds.</div>
     <table class="table table-sm w-auto" th:unless="${#lists.isEmpty(course.tees)}">
       <thead>
         <tr>

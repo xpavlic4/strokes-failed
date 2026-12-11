@@ -52,6 +52,18 @@ class StrokesGainedServiceTests {
 	}
 
 	@Test
+	void longPuttsAndLongFairwayShotsAreNotClampedEarly() {
+		for (HcpLevel level : HcpLevel.values()) {
+			assertThat(sg.expectedStrokes(level, Lie.GREEN, 40)).as(level + " putt")
+				.isGreaterThan(sg.expectedStrokes(level, Lie.GREEN, 25));
+			assertThat(sg.expectedStrokes(level, Lie.FAIRWAY, 320)).as(level + " fairway")
+				.isGreaterThan(sg.expectedStrokes(level, Lie.FAIRWAY, 270));
+		}
+		// A 35 m lag putt to 3 m is a good putt for a mid handicapper
+		assertThat(sg.evaluate(HcpLevel.MID, Lie.GREEN, 35, Lie.GREEN, 3, 0).verdict()).isEqualTo(Verdict.GOOD);
+	}
+
+	@Test
 	void higherHandicapsExpectMoreStrokes() {
 		assertThat(sg.expectedStrokes(HcpLevel.HIGH, Lie.TEE, 380))
 			.isGreaterThan(sg.expectedStrokes(HcpLevel.MID, Lie.TEE, 380))

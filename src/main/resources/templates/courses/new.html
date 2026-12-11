@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'newCourse')}">
+
+<body>
+
+  <h2>Add course</h2>
+
+  <form th:action="@{/courses/new}" th:object="${form}" method="post" class="col-md-5">
+    <div class="mb-3">
+      <label for="name" class="form-label">Name</label>
+      <input th:field="*{name}" class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+      <div class="invalid-feedback" th:errors="*{name}">error</div>
+    </div>
+    <div class="mb-3">
+      <label for="location" class="form-label">Location</label>
+      <input th:field="*{location}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Holes</label>
+      <div>
+        <label class="me-3"><input type="radio" th:field="*{holeCount}" value="18"> 18</label>
+        <label><input type="radio" th:field="*{holeCount}" value="9"> 9</label>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create and fill in holes</button>
+  </form>
+
+</body>
+
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'courses')}">
+
+<body>
+
+  <h2 th:text="${course.name}">Demo Golf Club</h2>
+  <p class="text-muted" th:text="${course.location}">Vienna</p>
+
+  <a th:if="${currentPlayer.admin}" class="btn btn-default mb-3"
+    th:href="@{/courses/{id}/edit(id=${course.id})}">Edit course</a>
+
+  <h3>Tees</h3>
+  <p th:if="${#lists.isEmpty(course.tees)}" class="text-muted">No tees yet.</p>
+  <table th:unless="${#lists.isEmpty(course.tees)}" class="table table-sm w-auto">
+    <thead>
+      <tr>
+        <th>Tee</th>
+        <th>Rating</th>
+        <th>Slope</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="tee : ${course.tees}">
+        <td th:text="${tee.name}">Yellow</td>
+        <td th:text="${tee.rating}">71.2</td>
+        <td th:text="${tee.slope}">129</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Holes</h3>
+  <table id="holes" class="table table-striped">
+    <thead>
+      <tr>
+        <th>Hole</th>
+        <th>Par</th>
+        <th>Length (m)</th>
+        <th>SI</th>
+        <th>Hazards</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="hole : ${course.holes}">
+        <td th:text="${hole.number}">1</td>
+        <td th:text="${hole.par}">4</td>
+        <td th:text="${hole.lengthM}">365</td>
+        <td th:text="${hole.strokeIndex}">7</td>
+        <td>
+          <span th:each="hz : ${hole.hazards}" class="badge bg-secondary hazard-badge"
+            th:text="${hz.shotType.label + ': ' + hz.label}">Tee shot: Out of bounds left</span>
+        </td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th>Total</th>
+        <th th:text="${course.par}">72</th>
+        <th colspan="3"></th>
+      </tr>
+    </tfoot>
+  </table>
+
+</body>
+
+</html>

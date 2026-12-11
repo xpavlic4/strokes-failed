@@ -4,11 +4,26 @@
 
 <body>
 
-  <h2 th:text="#{welcome}">Welcome</h2>
-  <div class="row">
-    <div class="col-md-12">
-      <img class="img-responsive" src="../static/resources/images/pets.png" th:src="@{/resources/images/pets.png}" />
-    </div>
+  <h2>Find the conditions behind your worst shots</h2>
+
+  <p class="lead">
+    After the round, step through it hole by hole. Log only the shots that went badly for your handicap,
+    with the lie, distance, club, slope and why it went wrong. Over time you see which situations cost you strokes.
+  </p>
+
+  <div th:if="${currentPlayer == null}">
+    <a class="btn btn-primary" th:href="@{/login}">Sign in</a>
+    <a class="btn btn-default" th:if="${registrationEnabled}" th:href="@{/register}">Create an account</a>
+  </div>
+
+  <div th:if="${currentPlayer != null}">
+    <p>
+      Signed in as <strong th:text="${currentPlayer.name}">Player</strong>, handicap
+      <span th:text="${currentPlayer.handicap}">18.4</span>
+      (<span th:text="${currentPlayer.hcpLevel.label}">11-27</span> tier).
+    </p>
+    <a class="btn btn-primary" th:href="@{/courses}">Browse courses</a>
+    <p class="text-muted mt-3">Round review is coming next.</p>
   </div>
 
 </body>

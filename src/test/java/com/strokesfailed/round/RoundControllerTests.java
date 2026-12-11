@@ -149,6 +149,26 @@ class RoundControllerTests {
 
 	@Test
 	@WithUserDetails("player")
+	void reasonsOfAnotherShotTypeAreNotSaved() throws Exception {
+		int id = startRound();
+		int teeReason = reasons.findAll()
+			.stream()
+			.filter(r -> r.getCode().equals("tee_ignored_hazard"))
+			.findFirst()
+			.orElseThrow()
+			.getId();
+		mvc.perform(post("/rounds/" + id + "/holes/3/shots").with(csrf())
+			.param("shotType", "PUTT")
+			.param("startLie", "GREEN")
+			.param("startDistM", "8")
+			.param("endLie", "GREEN")
+			.param("endDistM", "3")
+			.param("reasonIds", String.valueOf(teeReason))).andExpect(status().is3xxRedirection());
+		assertThat(rounds.get(id, player()).hole(3).orElseThrow().getShots().get(0).getReasons()).isEmpty();
+	}
+
+	@Test
+	@WithUserDetails("player")
 	void logBadTeeShotShowsVerdictAndTierReasons() throws Exception {
 		int id = startRound();
 		mvc.perform(post("/rounds/" + id + "/holes/1/next").with(csrf()).param("score", "7").param("go", "bad"))

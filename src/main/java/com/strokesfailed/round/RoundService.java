@@ -128,7 +128,10 @@ public class RoundService {
 		shot.setPinPosition(form.getPinPosition());
 		shot.setNotes(form.getNotes());
 		if (!form.getReasonIds().isEmpty()) {
-			shot.getReasons().addAll(reasons.findAllById(form.getReasonIds()));
+			reasons.findAllById(form.getReasonIds())
+				.stream()
+				.filter(r -> r.appliesTo(form.getShotType()))
+				.forEach(shot.getReasons()::add);
 		}
 		StrokesGained sg = strokesGained.apply(shot, round.getHcpLevel());
 		hole.addShot(shot);

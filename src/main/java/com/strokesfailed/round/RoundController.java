@@ -130,8 +130,8 @@ class RoundController {
 		if ("bad".equals(go)) {
 			return "redirect:/rounds/" + id + "/holes/" + number + "?bad=true";
 		}
-		if ("prev".equals(go) && number > 1) {
-			return "redirect:/rounds/" + id + "/holes/" + (number - 1);
+		if ("prev".equals(go)) {
+			return "redirect:/rounds/" + id + "/holes/" + Math.max(1, number - 1);
 		}
 		if (number >= round.getHoleCount()) {
 			return "redirect:/rounds/" + id;

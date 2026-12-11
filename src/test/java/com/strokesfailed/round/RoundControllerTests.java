@@ -110,6 +110,16 @@ class RoundControllerTests {
 
 	@Test
 	@WithUserDetails("player")
+	void previousStaysOnFirstHole() throws Exception {
+		int id = startRound();
+		mvc.perform(post("/rounds/" + id + "/holes/1/next").with(csrf()).param("go", "prev"))
+			.andExpect(redirectedUrl("/rounds/" + id + "/holes/1"));
+		mvc.perform(post("/rounds/" + id + "/holes/5/next").with(csrf()).param("go", "prev"))
+			.andExpect(redirectedUrl("/rounds/" + id + "/holes/4"));
+	}
+
+	@Test
+	@WithUserDetails("player")
 	void logBadTeeShotShowsVerdictAndTierReasons() throws Exception {
 		int id = startRound();
 		mvc.perform(post("/rounds/" + id + "/holes/1/next").with(csrf()).param("score", "7").param("go", "bad"))

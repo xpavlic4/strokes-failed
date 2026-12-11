@@ -21,6 +21,10 @@ public class ShotForm {
 	@NotNull
 	private ShotType shotType = ShotType.TEE;
 
+	@Min(1)
+	@Max(15)
+	private Integer strokeNumber;
+
 	@NotNull
 	private Lie startLie = Lie.TEE;
 
@@ -63,6 +67,7 @@ public class ShotForm {
 		switch (type) {
 			case TEE -> {
 				form.setStartLie(Lie.TEE);
+				form.setStrokeNumber(1);
 				form.setClub(hole.getPar() == 3 ? null : Club.DRIVER);
 				if (hole.getLengthM() != null) {
 					form.setStartDistM(hole.getLengthM().doubleValue());
@@ -95,6 +100,14 @@ public class ShotForm {
 
 	public void setShotType(ShotType shotType) {
 		this.shotType = shotType;
+	}
+
+	public Integer getStrokeNumber() {
+		return strokeNumber;
+	}
+
+	public void setStrokeNumber(Integer strokeNumber) {
+		this.strokeNumber = strokeNumber;
 	}
 
 	public Lie getStartLie() {

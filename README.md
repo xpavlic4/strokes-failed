@@ -40,7 +40,7 @@ This uses the default `dev` profile: in-memory H2 (PostgreSQL mode) with demo da
 
 ```bash
 docker compose up postgres
-ADMIN_USERNAME=me ADMIN_PASSWORD=change-me ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+POSTGRES_PASS=strokes ADMIN_USERNAME=me ADMIN_PASSWORD=change-me ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
 ```
 
 ## Configuration (production, `postgres` profile)
@@ -48,7 +48,7 @@ ADMIN_USERNAME=me ADMIN_PASSWORD=change-me ./mvnw spring-boot:run -Dspring-boot.
 | Variable | Purpose |
 | --- | --- |
 | `SPRING_PROFILES_ACTIVE=postgres` | use PostgreSQL instead of the dev H2 database |
-| `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASS` | database connection |
+| `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASS` | database connection; `POSTGRES_PASS` is required (no default) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_NAME` | admin account created at startup if it does not exist |
 | `REGISTRATION_ENABLED` | `true` to let players sign themselves up (closed by default; always open in `dev`) |
 

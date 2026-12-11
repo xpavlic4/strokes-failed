@@ -27,7 +27,8 @@ import com.strokesfailed.sg.StrokesGainedService;
  * compose. Skipped when Docker is not available.
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.docker.compose.skip.in-tests=false", //
-		"spring.docker.compose.start.arguments=--force-recreate,--renew-anon-volumes,postgres" })
+		"spring.docker.compose.start.arguments=--force-recreate,--renew-anon-volumes,postgres",
+		"POSTGRES_PASS=strokes" })
 @ActiveProfiles("postgres")
 @DisabledInNativeImage
 class PostgresIntegrationTests {
@@ -49,7 +50,7 @@ class PostgresIntegrationTests {
 	public static void main(String[] args) {
 		new SpringApplicationBuilder(StrokesFailedApplication.class) //
 			.profiles("postgres") //
-			.properties("spring.docker.compose.start.arguments=postgres") //
+			.properties("spring.docker.compose.start.arguments=postgres", "POSTGRES_PASS=strokes") //
 			.run(args);
 	}
 

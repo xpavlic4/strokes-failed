@@ -73,7 +73,13 @@ class RoundControllerTests {
 	@Test
 	@WithUserDetails("player")
 	void startFormPrefillsHandicapAndLoadsTees() throws Exception {
-		mvc.perform(get("/rounds/new")).andExpect(status().isOk()).andExpect(content().string(containsString("18.4")));
+		String viennaHour = java.time.LocalDateTime.now(java.time.ZoneId.of("Europe/Vienna"))
+			.truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+			.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+		mvc.perform(get("/rounds/new"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("18.4")))
+			.andExpect(content().string(containsString(viennaHour)));
 		mvc.perform(get("/rounds/tees").param("courseId", "1"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("Yellow")))

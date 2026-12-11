@@ -50,6 +50,7 @@ POSTGRES_PASS=strokes ADMIN_USERNAME=me ADMIN_PASSWORD=change-me ./mvnw spring-b
 | `SPRING_PROFILES_ACTIVE=postgres` | use PostgreSQL instead of the dev H2 database |
 | `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASS` | database connection; `POSTGRES_PASS` is required (no default) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_NAME` | admin account created at startup if it does not exist |
+| `APP_TIME_ZONE` | time zone for the default tee time of a new round (default `Europe/Vienna`) |
 | `REGISTRATION_ENABLED` | `true` to let players sign themselves up (closed by default; always open in `dev`) |
 
 The schema is owned by Flyway (`src/main/resources/db/migration`); Hibernate only validates it.

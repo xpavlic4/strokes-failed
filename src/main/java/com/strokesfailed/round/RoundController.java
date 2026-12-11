@@ -1,9 +1,11 @@
 package com.strokesfailed.round;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -41,11 +43,15 @@ class RoundController {
 
 	private final CurrentPlayer currentPlayer;
 
-	RoundController(RoundService rounds, CourseService courses, ReasonService reasons, CurrentPlayer currentPlayer) {
+	private final ZoneId timeZone;
+
+	RoundController(RoundService rounds, CourseService courses, ReasonService reasons, CurrentPlayer currentPlayer,
+			@Value("${app.time-zone:Europe/Vienna}") ZoneId timeZone) {
 		this.rounds = rounds;
 		this.courses = courses;
 		this.reasons = reasons;
 		this.currentPlayer = currentPlayer;
+		this.timeZone = timeZone;
 	}
 
 	@ModelAttribute
@@ -71,7 +77,7 @@ class RoundController {
 	@GetMapping("/rounds/new")
 	String newRound(Model model) {
 		StartRoundForm form = new StartRoundForm();
-		form.setPlayedAt(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS));
+		form.setPlayedAt(LocalDateTime.now(timeZone).truncatedTo(ChronoUnit.HOURS));
 		form.setHandicap(currentPlayer.require().getHandicap());
 		List<Course> all = courses.list();
 		if (all.size() == 1) {

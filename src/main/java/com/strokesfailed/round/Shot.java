@@ -28,7 +28,11 @@ public class Shot extends BaseEntity {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	private RoundHole roundHole;
 
+	/** Order in which the bad shots of the hole were logged. */
 	private Integer shotNumber;
+
+	/** The player's stroke number on the hole, if entered. */
+	private Integer strokeNumber;
 
 	@Enumerated(EnumType.STRING)
 	private ShotType shotType;
@@ -85,6 +89,14 @@ public class Shot extends BaseEntity {
 
 	public void setShotNumber(Integer shotNumber) {
 		this.shotNumber = shotNumber;
+	}
+
+	public Integer getStrokeNumber() {
+		return strokeNumber;
+	}
+
+	public void setStrokeNumber(Integer strokeNumber) {
+		this.strokeNumber = strokeNumber;
 	}
 
 	public ShotType getShotType() {

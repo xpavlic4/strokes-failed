@@ -30,6 +30,7 @@
   <ul class="list-group mb-3" th:unless="${#lists.isEmpty(hole.shots)}">
     <li th:each="s : ${hole.shots}" class="list-group-item d-flex justify-content-between align-items-start">
       <div>
+        <span class="text-muted" th:if="${s.strokeNumber != null}" th:text="${'Stroke ' + s.strokeNumber + ' ·'}">Stroke 1 ·</span>
         <strong th:text="${s.shotType.label}">Tee shot</strong>
         <span class="badge ms-1" th:classappend="${'bg-verdict-' + s.verdict.name().toLowerCase()}"
           th:text="${s.verdict.label + ' ' + #numbers.formatDecimal(s.sgValue, 1, 'POINT', 2, 'POINT')}">Bad -1.20</span>
@@ -93,6 +94,14 @@
         th:unless="${#lists.isEmpty(hz)}">
         Watch out here: <span th:each="h, st : ${hz}" th:text="${h.label + (st.last ? '' : ', ')}">OOB left</span>
       </p>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold" for="strokeNumber">Stroke on this hole</label>
+        <input type="number" min="1" max="15" inputmode="numeric" th:field="*{strokeNumber}"
+          class="form-control form-control-lg" placeholder="e.g. 2"
+          th:classappend="${#fields.hasErrors('strokeNumber')} ? 'is-invalid'">
+        <div class="form-text">Which stroke it was, counting penalties: the tee shot is 1.</div>
+      </div>
 
       <fieldset class="mb-3">
         <legend class="fs-6 fw-bold">From</legend>

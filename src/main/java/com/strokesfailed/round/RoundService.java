@@ -109,7 +109,13 @@ public class RoundService {
 		Round round = owned(roundId, player);
 		RoundHole hole = hole(round, number);
 		Shot shot = new Shot();
-		shot.setShotNumber(hole.getShots().size() + 1);
+		shot.setShotNumber(hole.getShots()
+			.stream()
+			.map(Shot::getShotNumber)
+			.filter(Objects::nonNull)
+			.max(Integer::compare)
+			.orElse(0) + 1);
+		shot.setStrokeNumber(form.getStrokeNumber());
 		shot.setShotType(form.getShotType());
 		shot.setStartLie(form.getStartLie());
 		shot.setStartDistM(form.getStartDistM());

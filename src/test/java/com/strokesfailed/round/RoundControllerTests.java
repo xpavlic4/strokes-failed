@@ -120,6 +120,35 @@ class RoundControllerTests {
 
 	@Test
 	@WithUserDetails("player")
+	void shotsKeepStrokeNumberAndUniqueOrderAfterDelete() throws Exception {
+		int id = startRound();
+		for (String stroke : new String[] { "1", "3" }) {
+			mvc.perform(post("/rounds/" + id + "/holes/2/shots").with(csrf())
+				.param("strokeNumber", stroke)
+				.param("shotType", "APPROACH")
+				.param("startLie", "FAIRWAY")
+				.param("startDistM", "150")
+				.param("endLie", "ROUGH")
+				.param("endDistM", "40")).andExpect(status().is3xxRedirection());
+		}
+		RoundHole hole = rounds.get(id, player()).hole(2).orElseThrow();
+		assertThat(hole.getShots()).extracting(Shot::getStrokeNumber).containsExactly(1, 3);
+		mvc.perform(
+				post("/rounds/" + id + "/holes/2/shots/" + hole.getShots().get(0).getId() + "/delete").with(csrf()));
+		mvc.perform(post("/rounds/" + id + "/holes/2/shots").with(csrf())
+			.param("shotType", "PUTT")
+			.param("startLie", "GREEN")
+			.param("startDistM", "8")
+			.param("endLie", "GREEN")
+			.param("endDistM", "3")).andExpect(status().is3xxRedirection());
+		hole = rounds.get(id, player()).hole(2).orElseThrow();
+		assertThat(hole.getShots()).extracting(Shot::getShotNumber).containsExactly(2, 3);
+		assertThat(hole.getShots()).extracting(Shot::getStrokeNumber).containsExactly(3, null);
+		mvc.perform(get("/rounds/" + id + "/holes/2")).andExpect(content().string(containsString("Stroke 3")));
+	}
+
+	@Test
+	@WithUserDetails("player")
 	void logBadTeeShotShowsVerdictAndTierReasons() throws Exception {
 		int id = startRound();
 		mvc.perform(post("/rounds/" + id + "/holes/1/next").with(csrf()).param("score", "7").param("go", "bad"))

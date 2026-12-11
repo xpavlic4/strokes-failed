@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'rounds')}">
+
+<body>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">My rounds</h2>
+    <a class="btn btn-primary btn-lg" th:href="@{/rounds/new}">Review a round</a>
+  </div>
+
+  <p th:if="${#lists.isEmpty(rounds)}" class="text-muted">No rounds yet. Start by reviewing your last round.</p>
+
+  <div class="list-group">
+    <a th:each="r : ${rounds}" class="list-group-item list-group-item-action" th:href="@{/rounds/{id}(id=${r.id})}">
+      <div class="d-flex justify-content-between">
+        <strong th:text="${r.course.name}">Demo Golf Club</strong>
+        <span th:text="${#temporals.format(r.playedAt, 'd MMM yyyy')}">1 Jun 2026</span>
+      </div>
+      <small class="text-muted">
+        <span th:text="${r.roundType.label}">Casual</span>
+        <span th:if="${r.totalScore != null}" th:text="${' · ' + r.totalScore + ' strokes'}"> · 92 strokes</span>
+        <span th:text="${' · ' + r.badShotCount + (r.badShotCount == 1 ? ' bad shot logged' : ' bad shots logged')}"> · 4 bad shots logged</span>
+      </small>
+    </a>
+  </div>
+
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'rounds')}">
+
+<body>
+
+  <div class="hole-header d-flex justify-content-between align-items-baseline">
+    <h2 class="mb-0">Hole <span th:text="${hole.number}">1</span></h2>
+    <a class="small" th:href="@{/rounds/{id}(id=${round.id})}"
+      th:text="${hole.number + ' of ' + round.holeCount + ' · ' + round.course.name}">1 of 18 · Demo</a>
+  </div>
+  <p class="hole-facts">
+    Par <strong th:text="${hole.hole.par}">4</strong>
+    <th:block th:if="${hole.hole.lengthM != null}"> · <strong th:text="${hole.hole.lengthM}">365</strong> m</th:block>
+    <th:block th:if="${hole.hole.strokeIndex != null}"> · SI <strong th:text="${hole.hole.strokeIndex}">7</strong></th:block>
+  </p>
+  <p th:unless="${#lists.isEmpty(hole.hole.hazards)}">
+    <span th:each="hz : ${hole.hole.hazards}" class="badge bg-secondary hazard-badge"
+      th:text="${hz.shotType.label + ': ' + hz.label}">Tee shot: Out of bounds left</span>
+  </p>
+
+  <div th:if="${verdict}" class="alert verdict" th:classappend="${'verdict-' + verdict.verdict.name().toLowerCase()}">
+    <strong th:text="${verdict.verdict.label}">Bad</strong> shot for your handicap:
+    <span th:text="${#numbers.formatDecimal(verdict.value, 1, 'POINT', 2, 'POINT')}">-1.20</span> strokes gained.
+    <span th:if="${verdict.verdict.name() != 'BAD'}" class="d-block small">
+      By the numbers this was not worse than usual at your level, so it may not be the shot that cost you.
+    </span>
+  </div>
+
+  <ul class="list-group mb-3" th:unless="${#lists.isEmpty(hole.shots)}">
+    <li th:each="s : ${hole.shots}" class="list-group-item d-flex justify-content-between align-items-start">
+      <div>
+        <strong th:text="${s.shotType.label}">Tee shot</strong>
+        <span class="badge ms-1" th:classappend="${'bg-verdict-' + s.verdict.name().toLowerCase()}"
+          th:text="${s.verdict.label + ' ' + #numbers.formatDecimal(s.sgValue, 1, 'POINT', 2, 'POINT')}">Bad -1.20</span>
+        <div class="small text-muted">
+          <span th:text="${s.startLie.label + ' ' + #numbers.formatDecimal(s.startDistM, 1, 0) + ' m'}">Tee 365 m</span>
+          &rarr;
+          <span th:text="${s.endLie.label + (s.endLie.name() == 'HOLED' ? '' : ' ' + #numbers.formatDecimal(s.endDistM, 1, 0) + ' m')}">Rough 180 m</span>
+          <span th:if="${s.penaltyStrokes > 0}" th:text="${' +' + s.penaltyStrokes + ' penalty'}"> +1 penalty</span>
+          <span th:if="${s.club != null}" th:text="${' · ' + s.club.label}"> · Driver</span>
+        </div>
+        <div class="small" th:unless="${#sets.isEmpty(s.reasons)}">
+          <span th:each="r, st : ${s.reasons}" th:text="${r.label + (st.last ? '' : ', ')}">Commitment</span>
+        </div>
+      </div>
+      <form th:action="@{/rounds/{id}/holes/{n}/shots/{sid}/delete(id=${round.id},n=${hole.number},sid=${s.id})}"
+        method="post">
+        <button type="submit" class="btn btn-sm btn-link text-muted" title="remove this shot">&times;</button>
+      </form>
+    </li>
+  </ul>
+
+  <!-- Step: score and "was there a bad shot?" -->
+  <form th:unless="${logging}" th:action="@{/rounds/{id}/holes/{n}/next(id=${round.id},n=${hole.number})}"
+    method="post" class="hole-step">
+    <div class="mb-3 d-flex align-items-center gap-2">
+      <label for="score" class="form-label mb-0">Score</label>
+      <input id="score" name="score" type="number" min="1" max="20" inputmode="numeric"
+        class="form-control form-control-lg score-input" th:value="${hole.score != null ? hole.score : hole.hole.par}">
+    </div>
+    <p class="lead mb-2" th:if="${#lists.isEmpty(hole.shots)}">Any really bad shot on this hole?</p>
+    <div class="d-grid gap-2">
+      <button type="submit" name="go" value="bad" class="btn btn-lg btn-danger"
+        th:text="${#lists.isEmpty(hole.shots) ? 'Yes, log a bad shot' : 'Log another bad shot'}">Yes, log a bad shot</button>
+      <button type="submit" name="go" value="next" class="btn btn-lg btn-success"
+        th:text="${hole.number < round.holeCount ? (#lists.isEmpty(hole.shots) ? 'No, next hole' : 'Next hole') : 'Finish round'}">No, next hole</button>
+      <button type="submit" name="go" value="prev" class="btn btn-link" th:if="${hole.number > 1}">Back to hole
+        <span th:text="${hole.number - 1}">0</span></button>
+    </div>
+  </form>
+
+  <!-- Step: the bad shot -->
+  <section id="shot-form" th:if="${logging}" th:fragment="shotForm">
+    <form th:action="@{/rounds/{id}/holes/{n}/shots(id=${round.id},n=${hole.number})}" th:object="${shot}"
+      method="post" class="shot-form">
+
+      <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+        <div th:each="e : ${#fields.detailedErrors()}" th:text="${e.message}">error</div>
+      </div>
+
+      <h3>Bad shot</h3>
+      <div class="mb-3 pick" role="radiogroup">
+        <th:block th:each="t : ${shotTypes}">
+          <input type="radio" class="btn-check" autocomplete="off" th:field="*{shotType}" th:value="${t}"
+            th:hx-get="@{/rounds/{id}/holes/{n}/shot-form(id=${round.id},n=${hole.number},shotType=${t})}"
+            hx-target="#shot-form" hx-swap="outerHTML" hx-trigger="change">
+          <label class="btn btn-outline-primary" th:for="${#ids.prev('shotType')}" th:text="${t.label}">Tee shot</label>
+        </th:block>
+      </div>
+
+      <p class="small text-muted" th:with="hz=${hole.hole.hazardsFor(shot.shotType.section)}"
+        th:unless="${#lists.isEmpty(hz)}">
+        Watch out here: <span th:each="h, st : ${hz}" th:text="${h.label + (st.last ? '' : ', ')}">OOB left</span>
+      </p>
+
+      <fieldset class="mb-3">
+        <legend class="fs-6 fw-bold">From</legend>
+        <div th:replace="~{fragments/pick :: radios ('startLie', ${lies.?[name() != 'HOLED']})}"></div>
+        <div class="input-group mt-2 dist-input">
+          <input type="number" step="0.5" min="0" inputmode="decimal" th:field="*{startDistM}" class="form-control form-control-lg"
+            placeholder="distance" th:classappend="${#fields.hasErrors('startDistM')} ? 'is-invalid'">
+          <span class="input-group-text">m to the hole</span>
+        </div>
+      </fieldset>
+
+      <div class="mb-3" th:if="${shot.shotType.name() != 'PUTT'}">
+        <label for="club" class="form-label fw-bold">Club</label>
+        <select th:field="*{club}" class="form-select form-select-lg">
+          <option value="">-</option>
+          <option th:each="c : ${clubs}" th:value="${c}" th:text="${c.label}">Driver</option>
+        </select>
+      </div>
+
+      <fieldset class="mb-3" th:if="${shot.shotType.name() == 'APPROACH' or shot.shotType.name() == 'AROUND_GREEN'}">
+        <legend class="fs-6 fw-bold">Lie slope</legend>
+        <div th:replace="~{fragments/pick :: radios ('slope', ${slopes})}"></div>
+      </fieldset>
+
+      <fieldset class="mb-3" th:if="${shot.shotType.name() != 'PUTT'}">
+        <legend class="fs-6 fw-bold">Target is</legend>
+        <div th:replace="~{fragments/pick :: radios ('elevation', ${elevations})}"></div>
+      </fieldset>
+
+      <fieldset class="mb-3" th:if="${shot.shotType.name() == 'APPROACH' or shot.shotType.name() == 'AROUND_GREEN'}">
+        <legend class="fs-6 fw-bold">Pin</legend>
+        <div class="pin-grid" role="radiogroup">
+          <th:block th:each="p : ${pinPositions}">
+            <input type="radio" class="btn-check" autocomplete="off" th:field="*{pinPosition}" th:value="${p}">
+            <label class="btn btn-outline-secondary" th:for="${#ids.prev('pinPosition')}" th:text="${p.label}">Front left</label>
+          </th:block>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-3">
+        <legend class="fs-6 fw-bold">Ended</legend>
+        <div th:replace="~{fragments/pick :: radios ('endLie', ${lies})}"></div>
+        <div class="input-group mt-2 dist-input">
+          <input type="number" step="0.5" min="0" inputmode="decimal" th:field="*{endDistM}" class="form-control form-control-lg"
+            placeholder="distance" th:classappend="${#fields.hasErrors('endDistM')} ? 'is-invalid'">
+          <span class="input-group-text">m to the hole</span>
+        </div>
+        <div class="mt-2 d-flex align-items-center gap-2 pick">
+          <span class="small text-muted">Penalty strokes</span>
+          <th:block th:each="n : ${ {0, 1, 2} }">
+            <input type="radio" class="btn-check" autocomplete="off" th:field="*{penaltyStrokes}" th:value="${n}">
+            <label class="btn btn-outline-secondary btn-sm" th:for="${#ids.prev('penaltyStrokes')}" th:text="${n}">0</label>
+          </th:block>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-3" id="reason-list" th:fragment="reasonList">
+        <legend class="fs-6 fw-bold">Why?</legend>
+        <div class="pick">
+          <th:block th:each="r : ${reasons}">
+            <input type="checkbox" class="btn-check" autocomplete="off" name="reasonIds" th:id="${'reason-' + r.id}"
+              th:value="${r.id}" th:checked="${shot.reasonIds.contains(r.id)}">
+            <label class="btn btn-outline-secondary" th:for="${'reason-' + r.id}" th:text="${r.label}">Commitment</label>
+          </th:block>
+        </div>
+        <button type="button" class="btn btn-link btn-sm px-0"
+          th:hx-get="@{/rounds/{id}/reasons(id=${round.id},shotType=${shot.shotType},showAll=${!showAll})}"
+          hx-target="#reason-list" hx-swap="outerHTML" hx-include="#reason-list input[name=reasonIds]"
+          th:text="${showAll ? 'Show reasons for my level' : 'Show all reasons'}">Show all reasons</button>
+        <input type="hidden" name="showAll" th:value="${showAll}">
+      </fieldset>
+
+      <div class="mb-3">
+        <label for="notes" class="form-label fw-bold">Notes</label>
+        <textarea th:field="*{notes}" rows="2" class="form-control"></textarea>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-lg btn-primary">Save shot</button>
+        <a class="btn btn-link" th:href="@{/rounds/{id}/holes/{n}(id=${round.id},n=${hole.number})}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+</body>
+
+</html>

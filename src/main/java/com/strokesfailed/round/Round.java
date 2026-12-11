@@ -3,6 +3,8 @@ package com.strokesfailed.round;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import com.strokesfailed.course.Course;
 import com.strokesfailed.course.Tee;
@@ -17,6 +19,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 /**
@@ -57,6 +60,7 @@ public class Round extends BaseEntity {
 	private String notes;
 
 	@OneToMany(mappedBy = "round", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("id")
 	private List<RoundHole> holes = new ArrayList<>();
 
 	public Player getPlayer() {
@@ -158,6 +162,28 @@ public class Round extends BaseEntity {
 	public void addHole(RoundHole hole) {
 		hole.setRound(this);
 		holes.add(hole);
+	}
+
+	/**
+	 * The played hole with this number, if the course has it.
+	 */
+	public Optional<RoundHole> hole(int number) {
+		return holes.stream().filter(h -> h.getHole().getNumber() == number).findFirst();
+	}
+
+	public int getHoleCount() {
+		return holes.size();
+	}
+
+	/**
+	 * Total of the scores entered so far, or {@code null} when none is entered.
+	 */
+	public Integer getTotalScore() {
+		return holes.stream().map(RoundHole::getScore).filter(Objects::nonNull).reduce(Integer::sum).orElse(null);
+	}
+
+	public int getBadShotCount() {
+		return holes.stream().mapToInt(h -> h.getShots().size()).sum();
 	}
 
 }

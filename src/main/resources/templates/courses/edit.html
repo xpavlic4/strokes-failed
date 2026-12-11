@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'courses')}">
+
+<body>
+
+  <h2>Edit <span th:text="${course.name}">course</span></h2>
+  <p><a th:href="@{/courses/{id}(id=${course.id})}">View course</a></p>
+
+  <form th:action="@{/courses/{id}/edit(id=${course.id})}" th:object="${form}" method="post" class="hole-card">
+    <div class="row mb-3">
+      <div class="col-md-5">
+        <label for="name" class="form-label">Name</label>
+        <input th:field="*{name}" class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{name}">error</div>
+      </div>
+      <div class="col-md-5">
+        <label for="location" class="form-label">Location</label>
+        <input th:field="*{location}" class="form-control">
+      </div>
+    </div>
+
+    <h3>Hole card</h3>
+    <div th:if="${#fields.hasErrors('holes*')}" class="alert alert-danger">
+      Check the hole card: par 3-6, stroke index 1-18.
+    </div>
+    <table class="table table-sm w-auto">
+      <thead>
+        <tr>
+          <th>Hole</th>
+          <th>Par</th>
+          <th>Length (m)</th>
+          <th>SI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row, stat : *{holes}">
+          <td>
+            <span th:text="${row.number}">1</span>
+            <input type="hidden" th:field="*{holes[__${stat.index}__].id}">
+            <input type="hidden" th:field="*{holes[__${stat.index}__].number}">
+          </td>
+          <td><input type="number" min="3" max="6" class="form-control form-control-sm"
+              th:field="*{holes[__${stat.index}__].par}"></td>
+          <td><input type="number" min="1" max="1000" class="form-control form-control-sm"
+              th:field="*{holes[__${stat.index}__].lengthM}"></td>
+          <td><input type="number" min="1" max="18" class="form-control form-control-sm"
+              th:field="*{holes[__${stat.index}__].strokeIndex}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Save course</button>
+  </form>
+
+  <hr>
+
+  <section id="tees" th:fragment="tees">
+    <h3>Tees</h3>
+    <table class="table table-sm w-auto" th:unless="${#lists.isEmpty(course.tees)}">
+      <thead>
+        <tr>
+          <th>Tee</th>
+          <th>Rating</th>
+          <th>Slope</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="tee : ${course.tees}">
+          <td th:text="${tee.name}">Yellow</td>
+          <td th:text="${tee.rating}">71.2</td>
+          <td th:text="${tee.slope}">129</td>
+          <td>
+            <form th:action="@{/courses/{id}/tees/{teeId}/delete(id=${course.id},teeId=${tee.id})}" method="post"
+              th:hx-post="@{/courses/{id}/tees/{teeId}/delete(id=${course.id},teeId=${tee.id})}" hx-target="#tees"
+              hx-swap="outerHTML">
+              <button type="submit" class="btn btn-sm btn-link">remove</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <form th:action="@{/courses/{id}/tees(id=${course.id})}" th:object="${teeForm}" method="post"
+      th:hx-post="@{/courses/{id}/tees(id=${course.id})}" hx-target="#tees" hx-swap="outerHTML"
+      class="row g-2 align-items-end">
+      <div class="col-auto">
+        <label class="form-label" for="teeName">Tee</label>
+        <input id="teeName" th:field="*{name}" class="form-control form-control-sm" placeholder="Yellow"
+          th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+      </div>
+      <div class="col-auto">
+        <label class="form-label" for="teeRating">Rating</label>
+        <input id="teeRating" th:field="*{rating}" type="number" step="0.1" class="form-control form-control-sm"
+          th:classappend="${#fields.hasErrors('rating')} ? 'is-invalid'">
+      </div>
+      <div class="col-auto">
+        <label class="form-label" for="teeSlope">Slope</label>
+        <input id="teeSlope" th:field="*{slope}" type="number" class="form-control form-control-sm"
+          th:classappend="${#fields.hasErrors('slope')} ? 'is-invalid'">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-primary">Add tee</button>
+      </div>
+    </form>
+  </section>
+
+  <hr>
+
+  <h3>Hazards per hole</h3>
+  <p class="text-muted">What can go wrong on each shot, e.g. out of bounds left on the tee shot.</p>
+  <table class="table table-sm">
+    <tbody>
+      <tr th:each="hole : ${course.holes}" th:with="courseId=${course.id}">
+        <th class="align-middle" th:text="${'Hole ' + hole.number}">Hole 1</th>
+        <td th:id="${'hazards-' + hole.id}" th:fragment="hazards">
+          <form th:each="hz : ${hole.hazards}" class="d-inline"
+            th:action="@{/courses/{id}/holes/{holeId}/hazards/{hzId}/delete(id=${courseId},holeId=${hole.id},hzId=${hz.id})}"
+            method="post"
+            th:hx-post="@{/courses/{id}/holes/{holeId}/hazards/{hzId}/delete(id=${courseId},holeId=${hole.id},hzId=${hz.id})}"
+            th:hx-target="${'#hazards-' + hole.id}" hx-swap="outerHTML">
+            <span class="badge bg-secondary hazard-badge">
+              <span th:text="${hz.shotType.label + ': ' + hz.label}">Tee shot: Out of bounds left</span>
+              <button type="submit" class="btn btn-sm btn-link text-light p-0 ms-1" title="remove">&times;</button>
+            </span>
+          </form>
+          <form class="row g-1 mt-1"
+            th:action="@{/courses/{id}/holes/{holeId}/hazards(id=${courseId},holeId=${hole.id})}" method="post"
+            th:hx-post="@{/courses/{id}/holes/{holeId}/hazards(id=${courseId},holeId=${hole.id})}"
+            th:hx-target="${'#hazards-' + hole.id}" hx-swap="outerHTML">
+            <div class="col-auto">
+              <select name="shotType" class="form-select form-select-sm">
+                <option th:each="s : ${sections}" th:value="${s}" th:text="${s.label}">Tee shot</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <select name="hazard" class="form-select form-select-sm">
+                <option th:each="t : ${hazardTypes}" th:value="${t}" th:text="${t.label}">Out of bounds</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <select name="side" class="form-select form-select-sm">
+                <option th:each="s : ${hazardSides}" th:value="${s}" th:text="${s.label}">Left</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-sm btn-default">Add hazard</button>
+            </div>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+
+</html>

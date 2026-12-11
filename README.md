@@ -50,7 +50,7 @@ ADMIN_USERNAME=me ADMIN_PASSWORD=change-me ./mvnw spring-boot:run -Dspring-boot.
 | `SPRING_PROFILES_ACTIVE=postgres` | use PostgreSQL instead of the dev H2 database |
 | `POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASS` | database connection |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_NAME` | admin account created at startup if it does not exist |
-| `REGISTRATION_ENABLED` | `false` to close self sign-up |
+| `REGISTRATION_ENABLED` | `true` to let players sign themselves up (closed by default; always open in `dev`) |
 
 The schema is owned by Flyway (`src/main/resources/db/migration`); Hibernate only validates it.
 Demo data lives in `db/dev` and is only loaded by the `dev` profile.

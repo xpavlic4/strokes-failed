@@ -101,7 +101,10 @@ class CourseController {
 
 	@PostMapping("/courses/{id}/tees/{teeId}/delete")
 	String removeTee(@PathVariable int id, @PathVariable int teeId, Model model) {
-		model.addAttribute("course", courses.removeTee(id, teeId));
+		if (!courses.removeTee(id, teeId)) {
+			model.addAttribute("teeError", "This tee was used in rounds, so it cannot be removed.");
+		}
+		model.addAttribute("course", courses.get(id));
 		model.addAttribute("teeForm", new TeeForm());
 		return "courses/edit :: tees";
 	}

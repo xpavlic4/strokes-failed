@@ -135,6 +135,23 @@ class CourseControllerTests {
 
 	@Test
 	@WithUserDetails("admin")
+	void teeUsedInARoundIsKept() throws Exception {
+		mvc.perform(post("/courses/1/tees").with(csrf()).param("name", "Blue"));
+		Tee blue = courses.get(1).getTees().stream().filter(t -> t.getName().equals("Blue")).findFirst().orElseThrow();
+		mvc.perform(post("/rounds").with(csrf())
+			.param("courseId", "1")
+			.param("teeId", String.valueOf(blue.getId()))
+			.param("playedAt", "2026-06-01T09:30")
+			.param("roundType", "CASUAL")
+			.param("handicap", "18.4")).andExpect(status().is3xxRedirection());
+		mvc.perform(post("/courses/1/tees/" + blue.getId() + "/delete").with(csrf()))
+			.andExpect(status().isOk())
+			.andExpect(content().string(Matchers.containsString("cannot be removed")));
+		assertThat(courses.get(1).getTees()).anyMatch(t -> t.getName().equals("Blue"));
+	}
+
+	@Test
+	@WithUserDetails("admin")
 	void adminAddsAndRemovesHazard() throws Exception {
 		Hole hole = courses.get(1).getHoles().get(4);
 		mvc.perform(post("/courses/1/holes/" + hole.getId() + "/hazards").with(csrf())

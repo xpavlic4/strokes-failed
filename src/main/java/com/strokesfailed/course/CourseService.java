@@ -87,10 +87,17 @@ public class CourseService {
 		return course;
 	}
 
-	public Course removeTee(int courseId, int teeId) {
+	/**
+	 * Removes a tee unless a round was played from it.
+	 * @return {@code false} when the tee is in use and was kept
+	 */
+	public boolean removeTee(int courseId, int teeId) {
+		if (courses.isTeeUsed(teeId)) {
+			return false;
+		}
 		Course course = get(courseId);
 		course.getTees().removeIf(t -> t.getId() == teeId);
-		return course;
+		return true;
 	}
 
 	public Hole addHazard(int courseId, int holeId, HoleSection section, HazardType type, HazardSide side) {
